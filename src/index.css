@@ -144,11 +144,15 @@ kbd { font: 12px 'JetBrains Mono', monospace; border: 1px solid var(--line); bor
 
 /* sections in sync mode */
 .prose .sec-head { position: relative; }
+.doc-frames { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.doc-frame { position: absolute; border: 1px solid #d5dff3; border-radius: 10px; background: #fbfcff; box-shadow: 0 1px 2px rgba(20, 40, 90, 0.04); }
+.doc-frame.nested { border-color: #cfdbf5; background: rgba(47, 111, 235, 0.035); box-shadow: none; }
+.doc-body > div:not(.doc-frames) { position: relative; z-index: 1; }
+.prose h1.sec-head { margin-top: 30px; }
 /* a section placed under another reads one heading level lower per depth; headings inside it shift down too */
 .prose h1.lvl-1 { font-size: 23px; font-weight: 650; margin: 22px 0 4px; line-height: 1.3; letter-spacing: 0; }
 .prose h1.lvl-2, .prose h2.lvl-1 { font-size: 19px; font-weight: 600; margin: 16px 0 2px; letter-spacing: 0; }
 .prose h1.lvl-3, .prose h2.lvl-2, .prose h2.lvl-3, .prose h3.lvl-1, .prose h3.lvl-2, .prose h3.lvl-3 { font-size: 16px; font-weight: 650; margin: 12px 0 0; letter-spacing: 0; }
-.prose h1.sec-head::after { content: 'note'; display: inline-block; vertical-align: middle; margin-left: 10px; font: 600 10px/1 Inter, sans-serif; letter-spacing: 0; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 3px 5px; user-select: none; }
 .prose li.sec-head::marker { color: var(--accent); }
 
 /* bubble (formatting) menu */

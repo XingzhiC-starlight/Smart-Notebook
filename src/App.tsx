@@ -184,6 +184,7 @@ export default function App() {
     setFocusSid({ sid, n: Date.now() })
   }, [])
 
+  const framesProp = useMemo(() => ({ on: page.sync, depth: depthMap(structure.parentOf) }), [page.sync, structure.parentOf])
   const onTitle = useCallback((t: string) => patchPage(pageRef.current.id, (p) => ({ ...p, title: t })), [patchPage])
   const onIcon = useCallback((i: string) => patchPage(pageRef.current.id, (p) => ({ ...p, icon: i })), [patchPage])
   const onViewport = useCallback((v: Viewport) => patchPage(pageRef.current.id, (p) => ({ ...p, viewport: v })), [patchPage])
@@ -260,6 +261,7 @@ export default function App() {
               onReady={setEditor}
               onUpdate={onDocUpdate}
               focusSid={focusSid}
+              frames={framesProp}
             />
           </section>
           {view !== 'doc' && (

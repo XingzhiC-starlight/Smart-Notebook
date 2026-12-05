@@ -3,6 +3,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { nanoid } from 'nanoid'
 import { getUnits } from '../sync'
+import { FRAME_INSET, FRAME_PAD, FRAME_STEP } from './DocFrames'
 
 /** Gives every Heading 1 and every top-level bullet item a stable section id (sid). */
 export const SectionIds = Extension.create({
@@ -69,26 +70,43 @@ export const SectionStructure = Extension.create({
             if (!st || !st.on) return null
             const decos: Decoration[] = []
             const doc = state.doc
-            for (const u of getUnits(doc)) {
+            const units = getUnits(doc)
+            units.forEach((u, idx) => {
               const d = st.depth[u.sid] || 0
-              // Headings: a nested section is shown one heading level lower per depth (no indent).
-              // Bullets: a nested section is indented, like a nested bullet.
-              const attrs =
-                u.kind === 'h1'
-                  ? { class: `sec lvl-${Math.min(d, 3)}`, 'data-unit': u.sid }
-                  : { class: d ? 'sec sec-child' : 'sec', style: d ? `margin-left:${d * 28}px` : '', 'data-unit': u.sid }
               if (u.kind === 'h1') {
+                // Each note is outlined (see DocFrames). A nested note sits inside its parent's outline
+                // and its headings read one level lower per depth.
+                const next = units[idx + 1]
+                const dNext = next ? st.depth[next.sid] || 0 : 0
+                const closes = Math.max(0, d - dNext + 1) // outlines that end after this note's last block
+                const side = d * FRAME_INSET
                 let pos = u.pos
                 for (let i = u.start; i < u.end; i++) {
                   const n = doc.child(i)
-                  decos.push(Decoration.node(pos, pos + n.nodeSize, i === u.start ? { ...attrs, class: attrs.class + ' sec-head' } : attrs))
+                  let style = side ? `margin-left:${side}px;margin-right:${side}px;` : ''
+                  if (i === u.end - 1 && closes) style += `margin-bottom:${FRAME_PAD + (closes - 1) * FRAME_STEP + 26}px;`
+                  decos.push(
+                    Decoration.node(pos, pos + n.nodeSize, {
+                      class: `sec lvl-${Math.min(d, 3)}` + (i === u.start ? ' sec-head' : ''),
+                      style,
+                      'data-unit': u.sid,
+                    }),
+                  )
                   pos += n.nodeSize
                 }
               } else {
+                // Bullets: a nested section is indented, like a nested bullet.
                 const li = doc.resolve(u.pos).nodeAfter
-                if (li) decos.push(Decoration.node(u.pos, u.pos + li.nodeSize, { ...attrs, class: attrs.class + ' sec-head' }))
+                if (li)
+                  decos.push(
+                    Decoration.node(u.pos, u.pos + li.nodeSize, {
+                      class: (d ? 'sec sec-child' : 'sec') + ' sec-head',
+                      style: d ? `margin-left:${d * 28}px` : '',
+                      'data-unit': u.sid,
+                    }),
+                  )
               }
-            }
+            })
             return DecorationSet.create(doc, decos)
           },
         },

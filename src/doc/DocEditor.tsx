@@ -13,6 +13,7 @@ import type { Node as PMNode } from '@tiptap/pm/model'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Callout, SectionIds, SectionStructure } from './extensions'
 import { SlashCommand, SlashMenu } from './slash'
+import { DocFrames } from './DocFrames'
 
 const TEXT_COLORS = [
   ['Default', ''],
@@ -39,6 +40,7 @@ type Props = {
   onReady: (e: Editor | null) => void
   onUpdate: (e: Editor) => void
   focusSid: { sid: string; n: number } | null
+  frames: { on: boolean; depth: Record<string, number> }
 }
 
 export function DocEditor(p: Props) {
@@ -168,6 +170,7 @@ export function DocEditor(p: Props) {
         {editor && <FormatBar editor={editor} />}
         {editor && <BlockHandle editor={editor} />}
         <div className="doc-body">
+          {editor && <DocFrames editor={editor} on={p.frames.on} depth={p.frames.depth} />}
           <EditorContent editor={editor} />
         </div>
         <div className="doc-foot">{words} words</div>
