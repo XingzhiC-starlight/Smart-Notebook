@@ -71,11 +71,12 @@ export const SectionStructure = Extension.create({
             const doc = state.doc
             for (const u of getUnits(doc)) {
               const d = st.depth[u.sid] || 0
-              const attrs = {
-                class: d ? 'sec sec-child' : 'sec',
-                style: d ? `margin-left:${d * 32}px` : '',
-                'data-unit': u.sid,
-              }
+              // Headings: a nested section is shown one heading level lower per depth (no indent).
+              // Bullets: a nested section is indented, like a nested bullet.
+              const attrs =
+                u.kind === 'h1'
+                  ? { class: `sec lvl-${Math.min(d, 3)}`, 'data-unit': u.sid }
+                  : { class: d ? 'sec sec-child' : 'sec', style: d ? `margin-left:${d * 28}px` : '', 'data-unit': u.sid }
               if (u.kind === 'h1') {
                 let pos = u.pos
                 for (let i = u.start; i < u.end; i++) {

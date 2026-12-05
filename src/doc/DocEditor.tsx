@@ -13,7 +13,6 @@ import type { Node as PMNode } from '@tiptap/pm/model'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Callout, SectionIds, SectionStructure } from './extensions'
 import { SlashCommand, SlashMenu } from './slash'
-import { DocGuides } from './DocGuides'
 
 const TEXT_COLORS = [
   ['Default', ''],
@@ -39,7 +38,6 @@ type Props = {
   onChange: (doc: JSONContent) => void
   onReady: (e: Editor | null) => void
   onUpdate: (e: Editor) => void
-  structure: { on: boolean; parentOf: Map<string, string> }
   focusSid: { sid: string; n: number } | null
 }
 
@@ -171,7 +169,6 @@ export function DocEditor(p: Props) {
         {editor && <BlockHandle editor={editor} />}
         <div className="doc-body">
           <EditorContent editor={editor} />
-          {editor && <DocGuides editor={editor} on={p.structure.on} parentOf={p.structure.parentOf} />}
         </div>
         <div className="doc-foot">{words} words</div>
       </div>

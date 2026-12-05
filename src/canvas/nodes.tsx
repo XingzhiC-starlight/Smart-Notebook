@@ -189,7 +189,7 @@ export const SectionNode = memo(({ data, selected }: NodeProps<CNode>) => {
       <NodeResizer isVisible={selected} minWidth={200} minHeight={90} onResizeStart={api.commit} />
       <Handles />
       <div className="sec-card-head">
-        <span className="sec-tag">{d.kind === 'li' ? '•' : 'H1'}</span>
+        <span className="sec-tag">{d.kind === 'li' ? '•' : 'Note'}</span>
         <span className="sec-title">{d.title || 'Untitled section'}</span>
         <button className="sec-open nodrag" title="Show in document" onClick={() => api.openSection(d.sid)}>
           ↗
