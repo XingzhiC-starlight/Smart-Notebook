@@ -95,8 +95,7 @@ kbd { font: 12px 'JetBrains Mono', monospace; border: 1px solid var(--line); bor
 .doc-body { position: relative; }
 .doc-foot { margin-top: 32px; font-size: 12px; color: var(--faint); }
 .doc-guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.doc-guides line { stroke: var(--accent); stroke-width: 1.2; opacity: 0.55; }
-.doc-guides circle { fill: var(--accent); opacity: 0.7; }
+.doc-guides line { stroke: #c9d8f8; stroke-width: 2; stroke-linecap: round; }
 
 .prose { outline: none; font-size: 16px; line-height: 1.65; }
 .prose > * + * { margin-top: 4px; }
@@ -147,6 +146,8 @@ kbd { font: 12px 'JetBrains Mono', monospace; border: 1px solid var(--line); bor
 
 /* sections in sync mode */
 .prose .sec-head { position: relative; }
+.prose h1.sec-child { font-size: 25px; }
+.prose h1.sec-child:first-child { margin-top: 0; }
 .prose li.sec-head::marker { color: var(--accent); }
 
 /* bubble (formatting) menu */

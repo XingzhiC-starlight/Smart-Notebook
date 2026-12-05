@@ -1,15 +1,16 @@
 import type { Editor } from '@tiptap/react'
 import { useEffect, useRef, useState } from 'react'
 
-type Seg = { x: number; y1: number; y2: number; ticks: { y: number; x2: number }[]; parent: { y: number; x2: number } }
+type Rail = { x: number; y1: number; y2: number }
 
 /**
- * Draws a thin bracket in the document margin: from a parent section's heading
- * down to each of its child sections, so sections placed under the same parent read as parallel.
+ * Draws one soft vertical rail per group of child sections, in the indent to their left,
+ * running from the top of the first child to the bottom of the last one (descendants included).
+ * Sections that share a rail are siblings, like nested items in an outline.
  */
 export function DocGuides({ editor, on, parentOf }: { editor: Editor; on: boolean; parentOf: Map<string, string> }) {
   const ref = useRef<SVGSVGElement>(null)
-  const [segs, setSegs] = useState<Seg[]>([])
+  const [segs, setSegs] = useState<Rail[]>([])
 
   useEffect(() => {
     if (!on || parentOf.size === 0) {
@@ -24,31 +25,39 @@ export function DocGuides({ editor, on, parentOf }: { editor: Editor; on: boolea
         const root = editor.view.dom as HTMLElement
         if (!svg) return
         const base = svg.getBoundingClientRect()
-        const head = (sid: string) => root.querySelector<HTMLElement>(`.sec-head[data-unit="${CSS.escape(sid)}"]`)
+        const blocks = (sid: string) => Array.from(root.querySelectorAll<HTMLElement>(`[data-unit="${CSS.escape(sid)}"]`))
         const kids = new Map<string, string[]>()
         for (const [c, p] of parentOf) {
           if (!kids.has(p)) kids.set(p, [])
           kids.get(p)!.push(c)
         }
-        const out: Seg[] = []
-        for (const [p, cs] of kids) {
-          const pe = head(p)
-          if (!pe) continue
-          const pr = pe.getBoundingClientRect()
-          const ticks: Seg['ticks'] = []
-          for (const c of cs) {
-            const ce = head(c)
-            if (!ce) continue
-            const cr = ce.getBoundingClientRect()
-            const lh = Math.min(cr.height, 44)
-            ticks.push({ y: cr.top - base.top + lh / 2, x2: cr.left - base.left - 5 })
+        const out: Rail[] = []
+        const span = (sid: string): { top: number; bottom: number; left: number } | null => {
+          const els = blocks(sid)
+          if (!els.length) return null
+          let top = Infinity
+          let bottom = -Infinity
+          let left = Infinity
+          for (const el of els) {
+            const r = el.getBoundingClientRect()
+            top = Math.min(top, r.top)
+            bottom = Math.max(bottom, r.bottom)
+            left = Math.min(left, r.left)
           }
-          if (!ticks.length) continue
-          ticks.sort((a, b) => a.y - b.y)
-          // a bracket in the margin: from the parent heading down to each child heading
-          const x = pr.left - base.left - 14
-          const py = pr.top - base.top + Math.min(pr.height, 44) / 2
-          out.push({ x, y1: py, y2: ticks[ticks.length - 1].y, ticks, parent: { y: py, x2: pr.left - base.left - 5 } })
+          for (const k of kids.get(sid) ?? []) {
+            const ks = span(k)
+            if (ks) bottom = Math.max(bottom, ks.bottom)
+          }
+          return { top, bottom, left }
+        }
+        for (const cs of kids.values()) {
+          const spans = cs.map(span).filter((x) => x !== null)
+          if (!spans.length) continue
+          out.push({
+            x: Math.min(...spans.map((x) => x.left)) - base.left - 16,
+            y1: Math.min(...spans.map((x) => x.top)) - base.top + 4,
+            y2: Math.max(...spans.map((x) => x.bottom)) - base.top - 2,
+          })
         }
         setSegs(out)
       })
@@ -69,16 +78,7 @@ export function DocGuides({ editor, on, parentOf }: { editor: Editor; on: boolea
   return (
     <svg ref={ref} className="doc-guides" aria-hidden="true">
       {segs.map((s, i) => (
-        <g key={i}>
-          <line x1={s.x} x2={s.x} y1={s.y1} y2={s.y2} />
-          <line x1={s.x} x2={s.parent.x2} y1={s.parent.y} y2={s.parent.y} />
-          {s.ticks.map((t, j) => (
-            <g key={j}>
-              <line x1={s.x} x2={t.x2} y1={t.y} y2={t.y} />
-              <circle cx={t.x2} cy={t.y} r={2.5} />
-            </g>
-          ))}
-        </g>
+        <line key={i} x1={s.x} x2={s.x} y1={s.y1} y2={s.y2} />
       ))}
     </svg>
   )
