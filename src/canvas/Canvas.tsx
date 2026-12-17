@@ -621,7 +621,7 @@ function CanvasInner(p: CanvasProps) {
           )}
 
           {p.sync && (
-            <Panel position="top-right" className="tidybar">
+            <Panel position="bottom-center" className="tidybar">
               <span className="tidy-label">Tidy up</span>
               <button onClick={() => p.requestTidy('columns')} title="Sections in document order, three per column">Columns</button>
               <button onClick={() => p.requestTidy('tree')} title="Follow the arrows, parents left of children">Tree</button>
