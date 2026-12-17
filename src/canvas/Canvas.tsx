@@ -439,6 +439,8 @@ function CanvasInner(p: CanvasProps) {
           nodes={p.nodes}
           edges={displayEdges}
           nodeTypes={nodeTypes}
+          // Like Miro, the board stays light at any hour: never follow the system's dark mode.
+          forceColorMode="light"
           onNodesChange={(ch) => p.setNodes((ns) => ch.applyTo(ns))}
           onEdgesChange={(ch) => p.setEdges((es) => ch.applyTo(es as never) as CEdge[])}
           onConnect={onConnect}
@@ -487,8 +489,8 @@ function CanvasInner(p: CanvasProps) {
           elevateEdgesOnSelect
           defaultEdgeOptions={{ type: 'default' }}
         >
-          <Background id="minor" variant={BackgroundVariant.Lines} gap={24} lineWidth={1} color="#e9e9e9" />
-          <Background id="major" variant={BackgroundVariant.Lines} gap={120} lineWidth={1} color="#dedede" />
+          <Background id="minor" variant={BackgroundVariant.Lines} gap={24} lineWidth={1} color="#eeebe4" />
+          <Background id="major" variant={BackgroundVariant.Lines} gap={120} lineWidth={1} color="#e4e0d7" />
           <MiniMap pannable zoomable nodeStrokeWidth={2} nodeColor={(n) => (n.type === 'section' ? String((n.data as { color?: string }).color ?? '#d9c8a4') : n.type === 'sticky' ? String((n.data as { color?: string }).color) : '#dfe2e8')} />
           <Controls showInteractive={false} position="bottom-left" />
 

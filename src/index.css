@@ -200,7 +200,8 @@ kbd { font: 12px 'JetBrains Mono', monospace; border-radius: 4px; padding: 1px 6
 .bm-label { font-size: 11px; color: var(--faint); padding: 6px 10px 2px; border-top: 1px solid var(--line); margin-top: 4px; }
 
 /* ---------- canvas ---------- */
-.canvas { --accent: #4262ff; --accent-soft: #e9edff; --hover: #f1f1f4; --line: #e6e6ea; --ink: #050038; --soft: #5b5e72; position: absolute; inset: 0; background: #f2f2f2; color: var(--ink); }
+/* Miro-style board: a soft off-white that stays the same day and night (no dark mode). */
+.canvas { --board: #f8f6f1; --xy-background-color: var(--board); --accent: #4262ff; --accent-soft: #e9edff; --hover: #f1f1f4; --line: #e6e6ea; --ink: #050038; --soft: #5b5e72; position: absolute; inset: 0; background: var(--board); color: var(--ink); color-scheme: light; }
 .canvas .react-flow__pane { cursor: default; }
 .canvas.tool-hand .react-flow__pane { cursor: grab; }
 .canvas.tool-sticky .react-flow__pane, .canvas.tool-text .react-flow__pane, .canvas.tool-shape .react-flow__pane, .canvas.tool-frame .react-flow__pane { cursor: crosshair; }
@@ -240,7 +241,7 @@ kbd { font: 12px 'JetBrains Mono', monospace; border-radius: 4px; padding: 1px 6
 .react-flow__node.locked::after { content: '🔒'; position: absolute; top: -10px; right: -10px; font-size: 12px; }
 .react-flow__edge.edge-struct .react-flow__edge-path { stroke-width: 2.2; }
 .react-flow__edge.selected .react-flow__edge-path { stroke: var(--accent) !important; }
-.react-flow__edge-textbg { fill: #f2f2f2; }
+.react-flow__edge-textbg { fill: var(--board); }
 .react-flow__edge-text { font-size: 13px; }
 .react-flow__minimap { border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
 .react-flow__controls { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); border-radius: 8px; overflow: hidden; }
