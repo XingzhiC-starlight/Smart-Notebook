@@ -1,11 +1,11 @@
 import type { Edge, Node, Viewport } from '@xyflow/react'
 import type { JSONContent } from '@tiptap/react'
 
-export type SectionData = { sid: string; title: string; html: string; kind?: 'h1' | 'li' }
+export type SectionData = { sid: string; title: string; html: string; kind?: 'h1' | 'li'; color?: string | null }
 export type StickyData = { text: string; color: string }
 export type ShapeKind = 'rect' | 'ellipse' | 'diamond' | 'triangle'
 export type ShapeData = { text: string; color: string; shape: ShapeKind }
-export type TextData = { text: string; fontSize: number; color?: string }
+export type TextData = { text: string; fontSize: number; color?: string | null }
 export type FrameData = { title: string; color: string }
 export type DrawingData = { path: string; w: number; h: number; color: string; stroke: number }
 export type ImageData = { src: string }

@@ -12,7 +12,7 @@ export const FRAME_STEP = 12 // extra space per frame when several close at the 
  * Draws an outline behind every note (a Heading 1 section) in sync mode.
  * A note placed under another is drawn inside its parent's outline, so the page reads as nested blocks.
  */
-export function DocFrames({ editor, on, depth }: { editor: Editor; on: boolean; depth: Record<string, number> }) {
+export function DocFrames({ editor, on, depth, colors }: { editor: Editor; on: boolean; depth: Record<string, number>; colors: Record<string, string> }) {
   const ref = useRef<HTMLDivElement>(null)
   const [frames, setFrames] = useState<Frame[]>([])
 
@@ -69,7 +69,7 @@ export function DocFrames({ editor, on, depth }: { editor: Editor; on: boolean; 
   return (
     <div ref={ref} className="doc-frames" aria-hidden="true">
       {frames.map((f) => (
-        <div key={f.sid} className={'doc-frame' + (f.depth ? ' nested' : '')} style={{ left: f.left, right: f.right, top: f.top, height: f.height }} />
+        <div key={f.sid} className={'doc-frame' + (f.depth ? ' nested' : '') + (colors[f.sid] ? ' tinted' : '')} style={{ left: f.left, right: f.right, top: f.top, height: f.height, ...(colors[f.sid] ? ({ '--note': colors[f.sid] } as React.CSSProperties) : {}) }} />
       ))}
     </div>
   )

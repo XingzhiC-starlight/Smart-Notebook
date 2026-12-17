@@ -9,7 +9,10 @@ export type CanvasApi = {
 }
 export const CanvasCtx = createContext<CanvasApi>({ update: () => {}, commit: () => {}, openSection: () => {} })
 
-export const STICKY_COLORS = ['#fff1a8', '#ffd8a8', '#ffc9de', '#c8e4ff', '#c6efd0', '#e2d6ff', '#ececec']
+export const STICKY_COLORS = ['#fff9b1', '#ffd3a8', '#ffc6d9', '#c9e2ff', '#d5f0c0', '#e4d7ff', '#e6e6e6']
+/** Ideator's eight card colours (clay, amber, olive, sage, teal, slate, plum, rose). No colour means Ideator's plain paper. */
+export const NOTE_COLORS = ['#B05A35', '#A87414', '#76822A', '#58866A', '#2E7A7C', '#4D6C9A', '#7E4F8E', '#B04F68']
+export const NOTE_PAPER = '#F4ECDE'
 export const SHAPE_COLORS = ['#ffffff', '#dbeafe', '#dcfce7', '#fef3c7', '#fee2e2', '#ede9fe', '#1f2937']
 export const INK_COLORS = ['#1f2328', '#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed']
 
@@ -102,7 +105,7 @@ export const StickyNode = memo(({ id, data, selected }: NodeProps<CNode>) => {
   const auto = useAutoEdit(id, wrap)
   return (
     <div ref={wrap} className="n-sticky" style={{ background: d.color }}>
-      <NodeResizer isVisible={selected} minWidth={100} minHeight={80} onResizeStart={api.commit} />
+      <NodeResizer color="#DDB880" isVisible={selected} minWidth={100} minHeight={80} onResizeStart={api.commit} />
       <Handles />
       <EditableText autoStart={auto} value={d.text} placeholder="Double-click to type" onCommit={(text) => api.update(id, { text })} />
     </div>
@@ -118,7 +121,7 @@ export const ShapeNode = memo(({ id, data, selected }: NodeProps<CNode>) => {
   const sp: React.CSSProperties = { fill: d.color, stroke: '#1f2328', strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' }
   return (
     <div ref={wrap} className="n-shape">
-      <NodeResizer isVisible={selected} minWidth={40} minHeight={40} onResizeStart={api.commit} />
+      <NodeResizer color="#DDB880" isVisible={selected} minWidth={40} minHeight={40} onResizeStart={api.commit} />
       <Handles />
       <svg className="shape-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         {d.shape === 'rect' && <rect x="1" y="1" width="98" height="98" rx="6" style={sp} />}
@@ -137,8 +140,8 @@ export const TextNode = memo(({ id, data, selected }: NodeProps<CNode>) => {
   const wrap = useRef<HTMLDivElement>(null)
   const auto = useAutoEdit(id, wrap)
   return (
-    <div ref={wrap} className="n-textnode" style={{ fontSize: d.fontSize, color: d.color }}>
-      <NodeResizer isVisible={selected} minWidth={60} minHeight={30} onResizeStart={api.commit} />
+    <div ref={wrap} className="n-textnode" style={{ fontSize: d.fontSize, color: d.color ?? undefined }}>
+      <NodeResizer color="#DDB880" isVisible={selected} minWidth={60} minHeight={30} onResizeStart={api.commit} />
       <Handles />
       <EditableText autoStart={auto} value={d.text} placeholder="Text" onCommit={(text) => api.update(id, { text })} style={{ fontSize: d.fontSize }} />
     </div>
@@ -150,7 +153,7 @@ export const FrameNode = memo(({ id, data, selected }: NodeProps<CNode>) => {
   const api = useContext(CanvasCtx)
   return (
     <div className="n-frame" style={{ background: d.color }}>
-      <NodeResizer isVisible={selected} minWidth={160} minHeight={120} onResizeStart={api.commit} />
+      <NodeResizer color="#DDB880" isVisible={selected} minWidth={160} minHeight={120} onResizeStart={api.commit} />
       <EditableText className="frame-title" value={d.title} placeholder="Frame" onCommit={(title) => api.update(id, { title })} />
     </div>
   )
@@ -161,7 +164,7 @@ export const DrawingNode = memo(({ data, selected }: NodeProps<CNode>) => {
   const api = useContext(CanvasCtx)
   return (
     <div className="n-drawing">
-      <NodeResizer isVisible={selected} minWidth={10} minHeight={10} onResizeStart={api.commit} />
+      <NodeResizer color="#DDB880" isVisible={selected} minWidth={10} minHeight={10} onResizeStart={api.commit} />
       <svg viewBox={`0 0 ${d.w} ${d.h}`} preserveAspectRatio="none" width="100%" height="100%">
         <path d={d.path} fill="none" stroke={d.color} strokeWidth={d.stroke} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
@@ -174,7 +177,7 @@ export const ImageNode = memo(({ data, selected }: NodeProps<CNode>) => {
   const api = useContext(CanvasCtx)
   return (
     <div className="n-image">
-      <NodeResizer isVisible={selected} keepAspectRatio minWidth={40} minHeight={40} onResizeStart={api.commit} />
+      <NodeResizer color="#DDB880" isVisible={selected} keepAspectRatio minWidth={40} minHeight={40} onResizeStart={api.commit} />
       <Handles />
       <img src={d.src} alt="" draggable={false} />
     </div>
@@ -185,8 +188,8 @@ export const SectionNode = memo(({ data, selected }: NodeProps<CNode>) => {
   const d = data as unknown as SectionData
   const api = useContext(CanvasCtx)
   return (
-    <div className="n-section" onDoubleClick={() => api.openSection(d.sid)}>
-      <NodeResizer isVisible={selected} minWidth={200} minHeight={90} onResizeStart={api.commit} />
+    <div className={'n-section' + (d.color ? ' tinted' : '')} style={d.color ? ({ '--note': d.color } as React.CSSProperties) : undefined} onDoubleClick={() => api.openSection(d.sid)}>
+      <NodeResizer color="#DDB880" isVisible={selected} minWidth={200} minHeight={90} onResizeStart={api.commit} />
       <Handles />
       <div className="sec-card-head">
         <span className="sec-tag">{d.kind === 'li' ? '•' : 'Note'}</span>

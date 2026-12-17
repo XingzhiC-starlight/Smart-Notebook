@@ -16,7 +16,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CEdge, CNode, ShapeKind, Tool } from '../types'
 import { uid } from '../storage'
-import { CanvasCtx, INK_COLORS, SHAPE_COLORS, STICKY_COLORS, nodeTypes, pendingEdit, type CanvasApi } from './nodes'
+import { CanvasCtx, INK_COLORS, NOTE_COLORS, NOTE_PAPER, SHAPE_COLORS, STICKY_COLORS, nodeTypes, pendingEdit, type CanvasApi } from './nodes'
 import { columnsLayout, treeLayout } from './layout'
 import { isSec, sidOf } from '../sync'
 
@@ -175,7 +175,7 @@ function CanvasInner(p: CanvasProps) {
         const d = (e.data ?? {}) as { kind?: string; dashed?: boolean; arrow?: 'end' | 'both' | 'none'; color?: string }
         const struct = p.sync && p.structural.has(e.id)
         const ign = p.sync && p.ignored.has(e.id)
-        const color = struct ? 'var(--accent)' : (d.color ?? '#5b6170')
+        const color = struct ? '#823F1D' : (d.color ?? '#5b6170')
         const arrow = d.arrow ?? 'end'
         return {
           ...e,
@@ -487,8 +487,9 @@ function CanvasInner(p: CanvasProps) {
           elevateEdgesOnSelect
           defaultEdgeOptions={{ type: 'default' }}
         >
-          <Background variant={BackgroundVariant.Dots} gap={22} size={1.3} color="#c9cdd6" />
-          <MiniMap pannable zoomable nodeStrokeWidth={2} nodeColor={(n) => (n.type === 'section' ? '#8fb3ff' : n.type === 'sticky' ? String((n.data as { color?: string }).color) : '#dfe2e8')} />
+          <Background id="minor" variant={BackgroundVariant.Lines} gap={24} lineWidth={1} color="#e9e9e9" />
+          <Background id="major" variant={BackgroundVariant.Lines} gap={120} lineWidth={1} color="#dedede" />
+          <MiniMap pannable zoomable nodeStrokeWidth={2} nodeColor={(n) => (n.type === 'section' ? String((n.data as { color?: string }).color ?? '#d9c8a4') : n.type === 'sticky' ? String((n.data as { color?: string }).color) : '#dfe2e8')} />
           <Controls showInteractive={false} position="bottom-left" />
 
           <Panel position="top-left" className="toolbar" aria-label="Canvas tools">
@@ -547,6 +548,14 @@ function CanvasInner(p: CanvasProps) {
                             setData(new Set(selN.map((n) => n.id)), types.has('frame') && selN.every((n) => n.type === 'frame') ? { color: c + '33' } : { color: c })
                           }
                         />
+                      ))}
+                    </div>
+                  )}
+                  {selN.every((n) => n.type === 'section') && (
+                    <div className="swatches" title="Block colour">
+                      <button className="dot" style={{ background: NOTE_PAPER }} title="Paper (default)" aria-label="Default paper colour" onClick={() => setData(new Set(selN.map((n) => n.id)), { color: null })} />
+                      {NOTE_COLORS.map((c) => (
+                        <button key={c} className="dot" style={{ background: c }} aria-label={'Block colour ' + c} onClick={() => setData(new Set(selN.map((n) => n.id)), { color: c })} />
                       ))}
                     </div>
                   )}

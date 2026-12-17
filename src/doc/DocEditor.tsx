@@ -40,7 +40,7 @@ type Props = {
   onReady: (e: Editor | null) => void
   onUpdate: (e: Editor) => void
   focusSid: { sid: string; n: number } | null
-  frames: { on: boolean; depth: Record<string, number> }
+  frames: { on: boolean; depth: Record<string, number>; colors: Record<string, string> }
 }
 
 export function DocEditor(p: Props) {
@@ -170,7 +170,7 @@ export function DocEditor(p: Props) {
         {editor && <FormatBar editor={editor} />}
         {editor && <BlockHandle editor={editor} />}
         <div className="doc-body">
-          {editor && <DocFrames editor={editor} on={p.frames.on} depth={p.frames.depth} />}
+          {editor && <DocFrames editor={editor} on={p.frames.on} depth={p.frames.depth} colors={p.frames.colors} />}
           <EditorContent editor={editor} />
         </div>
         <div className="doc-foot">{words} words</div>

@@ -184,7 +184,15 @@ export default function App() {
     setFocusSid({ sid, n: Date.now() })
   }, [])
 
-  const framesProp = useMemo(() => ({ on: page.sync, depth: depthMap(structure.parentOf) }), [page.sync, structure.parentOf])
+  const colorsKey = sectionNodes.map((n) => sidOf(n.id) + '=' + ((n.data as { color?: string }).color ?? '')).join('|')
+  const framesProp = useMemo(
+    () => ({
+      on: page.sync,
+      depth: depthMap(structure.parentOf),
+      colors: Object.fromEntries(colorsKey.split('|').filter(Boolean).map((kv) => kv.split('=') as [string, string])),
+    }),
+    [page.sync, structure.parentOf, colorsKey],
+  )
   const onTitle = useCallback((t: string) => patchPage(pageRef.current.id, (p) => ({ ...p, title: t })), [patchPage])
   const onIcon = useCallback((i: string) => patchPage(pageRef.current.id, (p) => ({ ...p, icon: i })), [patchPage])
   const onViewport = useCallback((v: Viewport) => patchPage(pageRef.current.id, (p) => ({ ...p, viewport: v })), [patchPage])
