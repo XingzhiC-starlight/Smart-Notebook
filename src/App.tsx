@@ -233,7 +233,7 @@ export default function App() {
       )}
 
       <main className="main">
-        <header className="top">
+        <header className="topbar">
           {!sidebar && (
             <button className="ghost" onClick={() => setSidebar(true)} aria-label="Show sidebar" title="Show sidebar">☰</button>
           )}
