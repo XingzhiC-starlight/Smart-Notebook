@@ -305,3 +305,4 @@ kbd { font: 12px 'JetBrains Mono', monospace; border-radius: 4px; padding: 1px 6
   .selbar { max-width: calc(100% - 70px); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.pane-canvas:has(.selbar) .legend { display: none; }
